@@ -1,0 +1,73 @@
+---
+title: "Econometrics Final Project "
+format: html
+---
+
+
+Importing the cleaned dataset into R
+```{r}
+library(readr)
+setwd("C:/Users/spink/OneDrive/Desktop/Econometrics/econ_project")
+myData <- read_csv("insurance.csv")
+head(myData)
+```
+
+Dummificiation
+```{r}
+myData$Male <- ifelse(myData$sex == "male", 1, 0)
+myData$Smoker <- ifelse(myData$smoker == "yes", 1, 0)
+myData$Northeast <- ifelse(myData$region == "northeast", 1, 0)
+myData$Northwest <- ifelse(myData$region == "northwest", 1, 0)
+myData$Southeast <- ifelse(myData$region == "southeast", 1, 0)
+```
+
+Looking around the data 
+```{r}
+summary(myData[, c("age", "bmi", "children", "charges")])
+```
+```{r}
+tapply(myData$charges, myData$smoker, mean)
+tapply(myData$charges, myData$sex, mean)
+tapply(myData$charges, myData$region, mean)
+```
+```{r}
+cor(myData[, c("age", "bmi", "children", "charges")])
+```
+
+Trying diffrent models 
+```{r}
+model_a <- lm(charges ~ age, data = myData)
+
+model_s <- lm(charges ~ Male, data = myData)
+
+model_BMI <- lm(charges ~ bmi, data = myData)
+
+model_children <- lm(charges ~ children, data = myData)
+
+model_smoker <- lm(charges ~ Smoker, data = myData)
+
+model_region <- lm(charges ~ Northeast + Northwest + Southeast, data = myData)
+
+model_all <- lm(charges ~ age + Male + bmi + children + Smoker + Northeast + Northwest + Southeast, data = myData)
+
+model_int1 <- lm(charges ~ age + Male + bmi + children + Smoker + Northeast + Northwest + Southeast + Smoker*bmi, data = myData)
+
+model_int2 <- lm(charges ~ age + Male + bmi + children + Smoker + Northeast + Northwest + Southeast + Smoker*age, data = myData)
+
+model_int3 <- lm(charges ~ age + Male + bmi + children + Smoker + Northeast + Northwest + Southeast + Smoker*bmi + Smoker*age, data = myData)
+
+model_age_quad <- lm(charges ~ age + I(age^2) + Male + bmi + children + Smoker + Northeast + Northwest + Southeast + Smoker*bmi + Smoker*age, data = myData)
+
+model_BMI_quad <- lm(charges ~ age + Male + bmi + I(bmi^2) + children + Smoker + Northeast + Northwest + Southeast + Smoker*bmi + Smoker*age, data = myData)
+
+model_both_quad <- lm(charges ~ age + I(age^2) + Male + bmi + I(bmi^2) + children + Smoker + Northeast + Northwest + Southeast + Smoker*bmi + Smoker*age, data = myData)
+```
+
+```{r}
+AIC(model_a, model_s, model_BMI, model_children, model_smoker, model_region, model_all, model_int1, model_int2, model_int3, model_age_quad, model_BMI_quad, model_both_quad)
+```
+
+
+```{r}
+
+```
